@@ -68,9 +68,8 @@ Pothole Reporter/
 
 ## Notes and limitations
 - This is a local academic prototype, not production security software.
-- The server binds to `127.0.0.1`; it is not exposed for public network access.
+- The server binds to `127.0.0.1`.
 - The map needs internet access to load Leaflet and OpenStreetMap tiles.
-- Language translation covers common interface labels, not every report value or explanatory message.
-- Notifications are in-app messages only. Email/password recovery is not configured.
+- Notifications are in-app messages only.
 - Admin profile editing and admin account deletion are intentionally unavailable; admin password change is supported.
 
