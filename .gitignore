@@ -1,0 +1,16 @@
+# Build output
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+
+# Local runtime records (may contain account/report data)
+data/users.txt
+data/reports.json
+data/*.tmp
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db

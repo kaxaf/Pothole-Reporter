@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pothole Reporter</title>
+  <link rel="stylesheet" href="/ui/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-mark">PR</div><p class="eyebrow">ROAD SAFETY • COMMUNITY REPORTING</p>
+    <h1>Pothole Reporter</h1><p class="muted">Report road damage. Help make streets safer.</p>
+    <div id="loginPanel">
+      <label>Email<input id="email" type="email" autocomplete="username" placeholder="Enter your registered email" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required></label>
+      <button id="loginBtn" class="primary full">Sign in</button><p id="loginError" class="error"></p>
+      <p class="switch-auth">New citizen? <button type="button" id="showSignup" class="text-btn">Create an account</button></p>
+    </div>
+    <div id="signupPanel" class="hidden">
+      <h2 class="auth-subtitle">Create citizen account</h2>
+      <p class="muted">Register first, then sign in using your email and password.</p>
+      <form id="signupForm">
+        <label>Full name<input id="signupName" maxlength="80" autocomplete="name" required placeholder="Your full name"></label>
+        <label>Email<input id="signupEmail" type="email" maxlength="150" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
+        <label>Confirm password<input id="signupConfirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter password"></label>
+        <button class="primary full" type="submit">Create account</button><p id="signupMessage" class="message"></p>
+      </form>
+      <p class="switch-auth">Already registered? <button type="button" id="showLogin" class="text-btn">Sign in</button></p>
+    </div>
+  </div>
+</div>
+<div id="appView" class="hidden">
+  <aside class="sidebar">
+    <div class="side-brand"><span class="brand-mark small">PR</span><div><b>Pothole Reporter</b><small>Road safety portal</small></div></div>
+    <nav><button class="nav active" data-tab="dashboard">Overview</button><button class="nav" data-tab="reports">Reports</button><button class="nav citizen-only" data-tab="new">Submit a report</button><button class="nav admin-only" data-tab="manage">Manage reports</button><button class="nav" data-tab="settings">Settings</button></nav>
+    <div class="side-bottom"><span id="userLabel"></span><button id="logoutBtn" class="logout">Sign out</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">ROAD DAMAGE MANAGEMENT</p><h2 id="pageTitle">Overview</h2></div><span id="roleBadge" class="badge">CITIZEN</span></header>
+    <section id="dashboardTab" class="tab">
+      <div class="welcome"><div><p class="eyebrow">WELCOME BACK</p><h1>Safer roads start with a report.</h1><p class="muted">Track road damage reports and their progress.</p></div><button class="primary citizen-only" data-goto="new">+ New report</button></div>
+      <div class="stats"><article><span>Total reports</span><strong id="totalCount">0</strong></article><article><span>Pending</span><strong id="pendingCount">0</strong></article><article><span>In progress</span><strong id="progressCount">0</strong></article><article><span>Resolved</span><strong id="resolvedCount">0</strong></article></div>
+      <div class="panel"><div class="panel-head"><div><h3>Recent reports</h3><p class="muted">Latest submitted road damage reports</p></div><button class="text-btn" data-goto="reports">View all</button></div><div id="recentList"></div></div>
+      <div class="panel"><div class="panel-head"><div><h3>Reported locations</h3><p class="muted">Map markers are shown for reports with coordinates.</p></div></div><div id="map"></div></div>
+    </section>
+    <section id="reportsTab" class="tab hidden"><div class="panel"><div class="toolbar"><input id="searchBox" placeholder="Search report ID or description"><select id="statusFilter"><option value="">All statuses</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select><select id="priorityFilter"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div><div id="reportsList"></div></div></section>
+    <section id="newTab" class="tab hidden"><div class="panel form-panel"><h3>Submit road damage report</h3><p class="muted">Add accurate details so the authority can assess the issue.</p>
+      <form id="reportForm">
+        <div class="grid2"><label>Road / location description *<input id="locationText" required maxlength="180" placeholder="e.g. Main University Road, near gate 2"></label><label>Damage description *<input id="description" required maxlength="500" placeholder="Describe the pothole and its condition"></label></div>
+        <div class="grid3"><label>Severity *<select id="severity"><option>Low</option><option selected>Medium</option><option>High</option></select></label><label>Traffic level *<select id="traffic"><option>Low</option><option selected>Medium</option><option>High</option></select></label><label>Important location?<select id="important"><option value="No">No</option><option value="Yes">Yes</option></select></label></div>
+        <div class="grid2"><label>Latitude<input id="lat" type="number" step="any" placeholder="Select on map or use GPS"></label><label>Longitude<input id="lng" type="number" step="any" placeholder="Select on map or use GPS"></label></div>
+        <div class="actions"><button type="button" id="gpsBtn" class="secondary">Use my location</button><span class="muted small-text">Or click the map to select a location.</span></div>
+        <div id="pickMap"></div>
+        <label>Photo (JPG/PNG, optional)<input id="photo" type="file" accept="image/jpeg,image/png"></label>
+        <button class="primary" type="submit">Submit report</button><p id="formMessage" class="message"></p>
+      </form></div></section>
+    <section id="manageTab" class="tab hidden"><div class="panel"><h3>Authority management</h3><p class="muted">Review reports, adjust priority, and update status.</p><div id="manageList"></div></div></section>
+    <section id="settingsTab" class="tab hidden">
+      <div class="settings-grid">
+        <div class="panel citizen-only"><h3>Profile</h3><p class="muted">Update your account details. Current password is required.</p><form id="profileForm"><label>Full name<input id="profileName" maxlength="80" required></label><label>Email address<input id="profileEmail" type="email" maxlength="150" required></label><label>Current password<input id="profileCurrentPassword" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Save profile</button><p id="profileMessage" class="message"></p></form></div>
+        <div class="panel"><h3>Security</h3><p class="muted">Change your account password.</p><form id="passwordForm"><label>Current password<input id="currentPassword" type="password" required autocomplete="current-password"></label><label>New password<input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input id="confirmNewPassword" type="password" minlength="8" required autocomplete="new-password"></label><button class="primary" type="submit">Change password</button><p id="passwordMessage" class="message"></p></form></div>
+        <div class="panel"><h3>Appearance & preferences</h3><label class="setting-line">Theme<select id="themeSetting"><option value="light">Light</option><option value="dark">Dark</option></select></label><label class="setting-line">Language<select id="languageSetting"><option value="en">English</option><option value="ur">Urdu</option></select></label><label class="setting-check"><input id="notificationSetting" type="checkbox"> Enable in-app notification messages</label><p class="muted">Preferences are saved in this browser. Notifications are limited to messages shown while using the app.</p><p id="preferenceMessage" class="message"></p></div>
+        <div class="panel danger-panel citizen-only"><h3>Delete account</h3><p class="muted">Permanently delete your citizen account and its submitted reports. This cannot be undone.</p><label>Confirm with your current password<input id="deletePassword" type="password" autocomplete="current-password"></label><button id="deleteAccountBtn" class="danger">Permanently delete account</button><p id="deleteMessage" class="message"></p></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/ui/app.js?v=photo-fix-1"></script>
+</body></html>
